@@ -1,21 +1,17 @@
 import { useState } from "react";
 import { Save, Bell, Lock, Palette, Info } from "lucide-react";
 import { motion } from "motion/react";
+import { useStore } from "../../store";
 
 export function SettingsPanel() {
-  const [settings, setSettings] = useState({
-    cafeName: "SmartCafe",
-    taxRate: 5,
-    currency: "INR",
-    enableNotifications: true,
-    enableSounds: true,
-    autoAcceptOrders: false,
-    maxTablesPerWaiter: 5,
-    defaultPrepTime: 20,
-  });
+  const storeSettings = useStore((state) => state.settings);
+  const updateSettings = useStore((state) => state.updateSettings);
+  
+  const [settings, setSettings] = useState(storeSettings);
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    updateSettings(settings);
     alert("Settings saved successfully!");
   };
 

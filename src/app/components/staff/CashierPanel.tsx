@@ -40,6 +40,7 @@ export function CashierPanel() {
   const [splitUpi,    setSplitUpi]    = useState("");
   const [addItemId,   setAddItemId]   = useState<string | null>(null);
   const [showParcelPicker, setShowParcelPicker] = useState(false);
+  const [freeTableSelections, setFreeTableSelections] = useState<Record<string, boolean>>({});
 
   // Separate table and parcel orders
   const tableOrders  = orders.filter((o) => o.orderType !== "parcel");
@@ -73,11 +74,12 @@ export function CashierPanel() {
   const splitUpiTotal  = splitOrds.reduce((s, o) => s + (o.splitUpi || 0), 0);
 
   const handlePayment = (orderId: string, tableNumber: string, method: PaymentMode, total?: number) => {
+    const shouldFreeTable = freeTableSelections[orderId] !== false; // default to true
     if (method === "split") {
       setSplitModal({ orderId, tableNumber, total: total || 0 });
       setSplitCash(""); setSplitUpi("");
     } else {
-      completePayment(orderId, tableNumber, method);
+      completePayment(orderId, tableNumber, method, undefined, undefined, shouldFreeTable);
     }
   };
 
@@ -89,7 +91,8 @@ export function CashierPanel() {
       alert(`Amounts must add up to ₹${splitModal.total.toFixed(2)}`);
       return;
     }
-    completePayment(splitModal.orderId, splitModal.tableNumber, "split", cash, upi);
+    const shouldFreeTable = freeTableSelections[splitModal.orderId] !== false;
+    completePayment(splitModal.orderId, splitModal.tableNumber, "split", cash, upi, shouldFreeTable);
     setSplitModal(null);
   };
 
@@ -207,6 +210,18 @@ export function CashierPanel() {
                     className="w-full py-2 mb-3 glass border border-coffee-brown text-coffee-brown rounded-xl font-semibold flex items-center justify-center gap-2 text-xs hover:bg-coffee-brown/10 transition-colors">
                     <Plus className="size-3.5" /> Add Item (Cashier)
                   </button>
+                )}
+
+                {/* Free Table Checkbox (table orders only) */}
+                {order.orderType === "table" && (
+                  <label className="flex items-center gap-2 mb-3 text-sm text-coffee-brown cursor-pointer font-medium">
+                    <input type="checkbox"
+                      checked={freeTableSelections[order.id] !== false}
+                      onChange={(e) => setFreeTableSelections({ ...freeTableSelections, [order.id]: e.target.checked })}
+                      className="size-4 rounded text-coffee-brown focus:ring-coffee-brown"
+                    />
+                    Free table after payment
+                  </label>
                 )}
 
                 {/* Payment buttons */}

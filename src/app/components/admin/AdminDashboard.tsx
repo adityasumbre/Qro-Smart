@@ -195,9 +195,9 @@ export function AdminDashboard() {
           </div>
         </div>
 
-        <div className="p-6">
+        <div className="p-4 md:p-6">
           {selectedMenu === "dashboard" && (
-            <div className="space-y-6">
+            <div className="space-y-4 md:space-y-6">
               {/* Stats Cards */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <motion.div

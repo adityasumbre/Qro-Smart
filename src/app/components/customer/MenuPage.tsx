@@ -8,7 +8,7 @@ export function MenuPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const tableNumber = searchParams.get("table") || null;
-  const { menuItems, orders } = useStore();
+  const { menuItems, orders, cart, addToCart, removeFromCart } = useStore();
 
   // Any orders placed for this table (to decide whether to show Track button)
   const tableOrders = tableNumber ? orders.filter((o) => o.tableNumber === tableNumber) : [];
@@ -16,7 +16,6 @@ export function MenuPage() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [cart, setCart] = useState<Record<string, number>>({});
   const [showStaffMenu, setShowStaffMenu] = useState(false);
 
   // Get dynamic categories from menu items
@@ -27,22 +26,6 @@ export function MenuPage() {
     const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
-
-  const addToCart = (itemId: string) => {
-    setCart((prev) => ({ ...prev, [itemId]: (prev[itemId] || 0) + 1 }));
-  };
-
-  const removeFromCart = (itemId: string) => {
-    setCart((prev) => {
-      const newCart = { ...prev };
-      if (newCart[itemId] > 1) {
-        newCart[itemId]--;
-      } else {
-        delete newCart[itemId];
-      }
-      return newCart;
-    });
-  };
 
   const cartItemsCount = Object.values(cart).reduce((sum, count) => sum + count, 0);
   const cartTotal = Object.entries(cart).reduce((sum, [itemId, count]) => {
@@ -161,7 +144,7 @@ export function MenuPage() {
 
       {/* Menu Items Grid */}
       <div className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
           {filteredItems.map((item) => (
             <motion.div
               key={item.id}
@@ -229,7 +212,7 @@ export function MenuPage() {
             initial={{ y: 100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
-            onClick={() => navigate("/cart", { state: { cart, menuItems, tableNumber } })}
+            onClick={() => navigate("/cart", { state: { tableNumber } })}
             className="fixed bottom-6 left-1/2 -translate-x-1/2 px-8 py-4 bg-coffee-brown text-white rounded-full shadow-2xl hover:shadow-3xl transition-all flex items-center gap-4 z-50"
           >
             <div className="flex items-center gap-2">
